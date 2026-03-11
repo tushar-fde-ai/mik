@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CheckCircle, XCircle, AlertCircle, Send, TrendingUp, Sparkles, Copy, Check, ArrowUp, BarChart3, Calendar, Users, ShoppingCart } from 'lucide-react';
+import { CheckCircle, XCircle, AlertCircle, Send, TrendingUp, Sparkles, Copy, Check, ArrowUp, BarChart3, Calendar, Users, ShoppingCart, Settings, MessageCircle, RefreshCw } from 'lucide-react';
 
 const AudienceAgentHandbook = () => {
   const [quizPrompt, setQuizPrompt] = useState('');
@@ -8,20 +8,23 @@ const AudienceAgentHandbook = () => {
   const [copiedPrompts, setCopiedPrompts] = useState({});
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [activeSection, setActiveSection] = useState('intro');
+  const [rulesView, setRulesView] = useState('general');
+  const [convoTab, setConvoTab] = useState(0);
 
   useEffect(() => {
     const handleScroll = () => {
       setShowScrollTop(window.scrollY > 400);
 
-      const sections = ['intro', 'capabilities', 'usecases', 'section1', 'section2', 'section3', 'section4', 'section5', 'quickref', 'quiz'];
+      const sections = ['intro', 'capabilities', 'usecases', 'corerules', 'conversations', 'bestpractices', 'section1', 'section2', 'section3', 'section4', 'section5', 'quickref', 'quiz'];
       const scrollPosition = window.scrollY + 200;
 
+      const bestPracticesChildren = ['section1', 'section2', 'section3', 'section4', 'section5'];
       for (const sectionId of sections) {
         const element = document.getElementById(sectionId);
         if (element) {
           const { offsetTop, offsetHeight } = element;
           if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveSection(sectionId);
+            setActiveSection(bestPracticesChildren.includes(sectionId) ? 'bestpractices' : sectionId);
             break;
           }
         }
@@ -241,11 +244,9 @@ const AudienceAgentHandbook = () => {
     { id: 'intro', label: 'Introduction' },
     { id: 'capabilities', label: 'Agent Capabilities' },
     { id: 'usecases', label: 'Use Cases' },
-    { id: 'section1', label: '1. Clear Objectives' },
-    { id: 'section2', label: '2. Comparisons' },
-    { id: 'section3', label: '3. Visualizations' },
-    { id: 'section4', label: '4. Multi-Step Analysis' },
-    { id: 'section5', label: '5. Do\'s & Don\'ts' },
+    { id: 'corerules', label: 'How the Agent Works' },
+    { id: 'conversations', label: 'Course Correction' },
+    { id: 'bestpractices', label: 'Prompting Best Practices' },
     { id: 'quickref', label: 'Quick Reference' },
     { id: 'quiz', label: 'Test Your Skills' }
   ];
@@ -384,7 +385,7 @@ const AudienceAgentHandbook = () => {
                 <Users size={18} style={{ color: PRIMARY }} />
                 <h4 className="font-semibold text-slate-900">Loyalty-Based by Default</h4>
               </div>
-              <p className="text-sm text-slate-700">Analyses run on <code className="bg-white px-1.5 py-0.5 rounded text-xs border">loyalty_id</code> unless you specifically ask to switch to <code className="bg-white px-1.5 py-0.5 rounded text-xs border">crafter_id</code>.</p>
+              <p className="text-sm text-slate-700">Analyses run on <code className="bg-white px-1.5 py-0.5 rounded text-xs border">loyalty_id</code> unless you specifically ask to switch to individual customer ID (<code className="bg-white px-1.5 py-0.5 rounded text-xs border">crafter_id</code>).</p>
             </div>
             <div className="bg-slate-50 rounded-lg p-5 border border-slate-200">
               <div className="flex items-center gap-2 mb-2">
@@ -409,9 +410,16 @@ const AudienceAgentHandbook = () => {
             <TrendingUp size={28} style={{ color: PRIMARY }} />
             <h2 className="text-2xl font-semibold text-slate-900">Validated Use Cases</h2>
           </div>
-          <p className="text-slate-700 mb-6">
+          <p className="text-slate-700 mb-4">
             The following use cases have been validated and tested. Each includes example prompts you can adapt for your needs.
           </p>
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+            <div className="flex items-center gap-2 mb-1">
+              <Sparkles size={16} className="text-blue-600" />
+              <span className="font-semibold text-blue-900 text-sm">Go Beyond the Basics</span>
+            </div>
+            <p className="text-sm text-blue-800">These are starting points - you can always ask follow-up "double click" questions to dig deeper. For example, split any analysis by week, drill into a specific department, compare additional time periods, or ask "why" behind a trend. The agent supports iterative exploration across any time period or dimension.</p>
+          </div>
           <div className="space-y-4">
             {useCases.map((uc, idx) => (
               <div key={idx} className="border border-slate-200 rounded-lg p-5 hover:shadow-md transition-shadow">
@@ -443,6 +451,298 @@ const AudienceAgentHandbook = () => {
             ))}
           </div>
         </section>
+
+        {/* Core Rules */}
+        <section id="corerules" className="bg-white rounded-xl shadow-sm p-8 border border-slate-200 hover-lift animate-fadeIn">
+          <div className="flex items-center gap-3 mb-6">
+            <Settings size={28} style={{ color: PRIMARY }} />
+            <h2 className="text-2xl font-semibold text-slate-900">How the Agent Works</h2>
+          </div>
+          <p className="text-slate-700 mb-6">
+            The Analytics Agent follows specific rules to ensure accurate, consistent results. Here's what you should know.
+          </p>
+
+          {/* Toggle */}
+          <div className="flex gap-1 bg-slate-100 rounded-lg p-1 mb-6 w-fit">
+            <button
+              onClick={() => setRulesView('general')}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                rulesView === 'general' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              General Overview
+            </button>
+            <button
+              onClick={() => setRulesView('technical')}
+              className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                rulesView === 'technical' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Technical Details
+            </button>
+          </div>
+
+          {rulesView === 'general' ? (
+            <div className="space-y-4">
+              {[
+                {
+                  title: "Fiscal Calendar by Default",
+                  description: "When you say \"Q4\" or \"2025\", the agent uses your company's fiscal calendar - not the standard calendar year. You don't need to specify this."
+                },
+                {
+                  title: "Customer Segments Are Strictly Defined",
+                  description: "\"New\", \"Existing\", and \"Reactivated\" customers follow specific business definitions with a 12-month lookback window. The agent enforces these consistently across all analyses."
+                },
+                {
+                  title: "3-4 Departments at a Time",
+                  description: "For department-level analysis with customer segment breakdowns (New/Existing/Reactivated), the agent handles up to 3-4 departments per request. For broader department overviews without segment breakdowns, it can cover more."
+                },
+                {
+                  title: "Campaign-Aware",
+                  description: "The agent has access to the full marketing campaign calendar. You can reference campaigns by name (e.g., \"Christmas Tree Campaign\", \"Halloween\") and it will automatically find the correct date ranges."
+                },
+                {
+                  title: "Loyalty ID vs. Individual Customer ID",
+                  description: "By default, analyses use loyalty_id for standard customer metrics. For department or category-level analysis, the agent may switch to individual customer ID (crafter_id) automatically."
+                },
+                {
+                  title: "Interactive Visualizations",
+                  description: "The agent can produce tables, waterfall diagrams, donut charts, bar charts, and full dashboards. Specify what you want to see and it will select the right visualization."
+                }
+              ].map((rule, idx) => (
+                <div key={idx} className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                  <h4 className="font-semibold text-slate-900 mb-1">{rule.title}</h4>
+                  <p className="text-sm text-slate-700">{rule.description}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {[
+                {
+                  title: "Customer Segmentation Logic",
+                  description: "The agent uses a 12-month lookback window to classify customers. A customer with no transactions in the 12 months prior to the analysis period is \"New\" or \"Reactivated\" (based on lifetime history). Customers with prior-period activity are \"Existing\". Separate SQL templates are used for standard (loyalty_id) vs. department-level (crafter_id) segmentation."
+                },
+                {
+                  title: "Divide & Conquer Query Strategy",
+                  description: "Complex analyses are split into multiple parallel queries to avoid timeouts. Aggregate metrics, New segment, Existing segment, and Reactivated segment calculations are executed as separate, isolated queries - never combined into a single mega-query."
+                },
+                {
+                  title: "Fiscal ID Resolution",
+                  description: "Date filtering uses fiscal day IDs (DAY_IDNT) resolved from the bq_date_dim calendar table. The agent first resolves fiscal period boundaries, then uses those IDs for efficient range queries rather than joining the calendar table to transactions."
+                },
+                {
+                  title: "ID Selection Rules",
+                  description: "loyalty_id is used for standard customer analysis (total sales, AOV, customer counts). crafter_id is used for department/category-level analysis. The agent determines the correct ID based on your request context."
+                },
+                {
+                  title: "Waterfall Analysis Guard",
+                  description: "The waterfall / growth decomposition analysis (breaking down sales into customer count growth, trip frequency, AOV, AUR, UPT) is only triggered when explicitly requested with keywords like \"waterfall\", \"decomposition\", or \"growth tree\". Standard comparison requests use direct metric comparisons."
+                },
+                {
+                  title: "Approximate Counting for Large Ranges",
+                  description: "For analysis periods exceeding 3 months, the agent uses APPROX_DISTINCT() for customer counts to improve performance while maintaining accuracy within acceptable margins."
+                },
+                {
+                  title: "14 Standard Business Metrics",
+                  description: "The agent has predefined formulas for 14 standard customer metrics including: Number of Customers, New/Existing/Reactivated counts, Sales per Transaction, Transaction per Customer, Matched Sales %, Total Matched Sales, Sales per Customer (N&R and Existing), and Trans per Customer (N&R and Existing)."
+                }
+              ].map((rule, idx) => (
+                <div key={idx} className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+                  <h4 className="font-semibold text-slate-900 mb-1">{rule.title}</h4>
+                  <p className="text-sm text-slate-700">{rule.description}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Course Correction & Conversations */}
+        <section id="conversations" className="bg-white rounded-xl shadow-sm p-8 border border-slate-200 hover-lift animate-fadeIn">
+          <div className="flex items-center gap-3 mb-6">
+            <MessageCircle size={28} style={{ color: PRIMARY }} />
+            <h2 className="text-2xl font-semibold text-slate-900">Course Correction & Clarifications</h2>
+          </div>
+          <p className="text-slate-700 mb-4">
+            This is a conversational AI agent - you're not locked into the first result. You can always steer the analysis, ask for corrections, change formats, or request different breakdowns. Think of it as a conversation with an analyst, not a one-shot query tool.
+          </p>
+
+          <div className="grid md:grid-cols-3 gap-4 mb-8">
+            <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <div className="flex items-center gap-2 mb-2">
+                <RefreshCw size={18} style={{ color: PRIMARY }} />
+                <h4 className="font-semibold text-slate-900 text-sm">Course Correct</h4>
+              </div>
+              <p className="text-xs text-slate-600">Ask the agent to redo an analysis with different parameters, fix errors, or adjust its approach.</p>
+            </div>
+            <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <div className="flex items-center gap-2 mb-2">
+                <MessageCircle size={18} style={{ color: PRIMARY }} />
+                <h4 className="font-semibold text-slate-900 text-sm">Human in the Loop</h4>
+              </div>
+              <p className="text-xs text-slate-600">If something looks off, tell the agent. Your feedback guides it toward more accurate results.</p>
+            </div>
+            <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
+              <div className="flex items-center gap-2 mb-2">
+                <AlertCircle size={18} style={{ color: PRIMARY }} />
+                <h4 className="font-semibold text-slate-900 text-sm">Start Fresh When Needed</h4>
+              </div>
+              <p className="text-xs text-slate-600">Switching to a different analysis stream? Start a new chat so past context doesn't interfere.</p>
+            </div>
+          </div>
+
+          <h3 className="text-lg font-medium text-slate-800 mb-4">Example Conversations</h3>
+
+          {/* Tabs */}
+          <div className="flex gap-1 bg-slate-100 rounded-lg p-1 mb-4 flex-wrap">
+            {[
+              'Change Format',
+              'Drill Deeper',
+              'Correct Approach',
+              'Start Fresh'
+            ].map((label, idx) => (
+              <button
+                key={idx}
+                onClick={() => setConvoTab(idx)}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  convoTab === idx ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {/* Conversation 1 */}
+          {convoTab === 0 && (
+            <div className="bg-slate-50 rounded-xl p-5 border border-slate-200 animate-fadeIn">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Correcting the output format</p>
+              <div className="space-y-3">
+                <div className="flex justify-end">
+                  <div className="rounded-2xl rounded-br-md px-4 py-2.5 max-w-[75%] text-sm text-white" style={{ backgroundColor: PRIMARY }}>
+                    Compare Yarn and Party departments for Q4 2025 vs Q4 2024.
+                  </div>
+                </div>
+                <div className="flex justify-start">
+                  <div className="bg-white rounded-2xl rounded-bl-md px-4 py-2.5 max-w-[75%] text-sm text-slate-700 border border-slate-200 shadow-sm">
+                    Here's the comparison with customer growth, sales, and units for both departments...
+                    <span className="text-slate-400 italic"> [shows results]</span>
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <div className="rounded-2xl rounded-br-md px-4 py-2.5 max-w-[75%] text-sm text-white" style={{ backgroundColor: PRIMARY }}>
+                    Can you redo this as a side-by-side table instead, and add AUR as a metric?
+                  </div>
+                </div>
+                <div className="flex justify-start">
+                  <div className="bg-white rounded-2xl rounded-bl-md px-4 py-2.5 max-w-[75%] text-sm text-slate-700 border border-slate-200 shadow-sm">
+                    Sure! Here's the reformatted side-by-side table with AUR included...
+                    <span className="text-slate-400 italic"> [updated table]</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Conversation 2 */}
+          {convoTab === 1 && (
+            <div className="bg-slate-50 rounded-xl p-5 border border-slate-200 animate-fadeIn">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Drilling deeper into results</p>
+              <div className="space-y-3">
+                <div className="flex justify-end">
+                  <div className="rounded-2xl rounded-br-md px-4 py-2.5 max-w-[75%] text-sm text-white" style={{ backgroundColor: PRIMARY }}>
+                    Show me customer growth for Q4 2025 YoY.
+                  </div>
+                </div>
+                <div className="flex justify-start">
+                  <div className="bg-white rounded-2xl rounded-bl-md px-4 py-2.5 max-w-[75%] text-sm text-slate-700 border border-slate-200 shadow-sm">
+                    Q4 2025 saw 6.2% total customer growth YoY, driven by new (+5.6%) and reactivated (+9.1%) customers...
+                    <span className="text-slate-400 italic"> [shows table]</span>
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <div className="rounded-2xl rounded-br-md px-4 py-2.5 max-w-[75%] text-sm text-white" style={{ backgroundColor: PRIMARY }}>
+                    Interesting. Can you break that down by week so I can see when the spike happened?
+                  </div>
+                </div>
+                <div className="flex justify-start">
+                  <div className="bg-white rounded-2xl rounded-bl-md px-4 py-2.5 max-w-[75%] text-sm text-slate-700 border border-slate-200 shadow-sm">
+                    Here's the weekly breakdown for Q4 2025 customer growth...
+                    <span className="text-slate-400 italic"> [weekly chart]</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Conversation 3 */}
+          {convoTab === 2 && (
+            <div className="bg-slate-50 rounded-xl p-5 border border-slate-200 animate-fadeIn">
+              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">Correcting the analysis approach</p>
+              <div className="space-y-3">
+                <div className="flex justify-end">
+                  <div className="rounded-2xl rounded-br-md px-4 py-2.5 max-w-[75%] text-sm text-white" style={{ backgroundColor: PRIMARY }}>
+                    Analyze the Christmas Tree Campaign performance for FY25.
+                  </div>
+                </div>
+                <div className="flex justify-start">
+                  <div className="bg-white rounded-2xl rounded-bl-md px-4 py-2.5 max-w-[75%] text-sm text-slate-700 border border-slate-200 shadow-sm">
+                    Here's the full campaign period analysis for the Christmas Tree Campaign...
+                    <span className="text-slate-400 italic"> [shows full period results]</span>
+                  </div>
+                </div>
+                <div className="flex justify-end">
+                  <div className="rounded-2xl rounded-br-md px-4 py-2.5 max-w-[75%] text-sm text-white" style={{ backgroundColor: PRIMARY }}>
+                    Actually, I only want the first three weeks compared against the prior year's baseline, not the full campaign period.
+                  </div>
+                </div>
+                <div className="flex justify-start">
+                  <div className="bg-white rounded-2xl rounded-bl-md px-4 py-2.5 max-w-[75%] text-sm text-slate-700 border border-slate-200 shadow-sm">
+                    Got it - here's the first three weeks (Nov 1-21) of FY25 vs FY24...
+                    <span className="text-slate-400 italic"> [corrected analysis]</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Conversation 4 - When to start fresh */}
+          {convoTab === 3 && (
+            <div className="bg-amber-50 rounded-xl p-5 border border-amber-200 animate-fadeIn">
+              <p className="text-xs font-semibold text-amber-700 uppercase tracking-wide mb-3">When to start a new chat</p>
+              <div className="space-y-3 mb-4">
+                <div className="flex justify-end">
+                  <div className="rounded-2xl rounded-br-md px-4 py-2.5 max-w-[75%] text-sm text-white" style={{ backgroundColor: PRIMARY }}>
+                    We've been looking at Q4 department performance. Now I want to do a basket analysis for the Party department YTD.
+                  </div>
+                </div>
+                <div className="flex justify-start">
+                  <div className="bg-white rounded-2xl rounded-bl-md px-4 py-2.5 max-w-[75%] text-sm text-slate-700 border border-slate-200 shadow-sm">
+                    <span className="text-slate-400 italic">[Agent may carry over Q4 context or department filters from the previous analysis, leading to unexpected results]</span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <AlertCircle size={16} className="text-amber-600 mt-0.5 flex-shrink-0" />
+                <p className="text-sm text-amber-800">
+                  <span className="font-semibold">Tip:</span> If you're switching to a completely different type of analysis (e.g., from department trends to basket analysis, or from campaign diagnosis to income-level breakdowns), start a new chat. This ensures the agent doesn't carry over assumptions or filters from the previous conversation.
+                </p>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Best Practices Parent Section */}
+        <div id="bestpractices" className="space-y-8">
+          <div className="bg-white rounded-xl shadow-sm p-8 border border-slate-200 animate-fadeIn">
+            <div className="flex items-center gap-3 mb-2">
+              <Sparkles size={28} style={{ color: PRIMARY }} />
+              <h2 className="text-2xl font-semibold text-slate-900">Agent Prompting Best Practices</h2>
+            </div>
+            <p className="text-slate-700">
+              Follow these patterns to get accurate, useful results from the Analytics Agent.
+            </p>
+          </div>
 
         {/* Section 1: Clear Objectives */}
         <section id="section1" className="bg-white rounded-xl shadow-sm p-8 border border-slate-200 hover-lift animate-fadeIn">
@@ -802,6 +1102,9 @@ const AudienceAgentHandbook = () => {
             </ul>
           </div>
         </section>
+
+        </div>
+        {/* End Best Practices */}
 
         {/* Quick Reference */}
         <section id="quickref" className="rounded-xl shadow-lg p-8 text-white hover-lift animate-fadeIn" style={{ background: GRADIENT_DIAGONAL }}>
